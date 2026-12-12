@@ -32,7 +32,7 @@ if ($selectedMeal !== '') {
     <link rel="stylesheet" href="css/base.css?v=4">
     <link rel="stylesheet" href="css/glass.css?v=4">
     <link rel="stylesheet" href="css/animations.css?v=4">
-    <link rel="stylesheet" href="css/components.css?v=5">
+    <link rel="stylesheet" href="css/components.css?v=6">
 </head>
 <body class="pure-black-canvas">
 
@@ -40,7 +40,7 @@ if ($selectedMeal !== '') {
     <!-- CSAK A 4 KÖZÉPRE IGAZÍTOTT GOMB, FELÜL A DISHLY FELIRAT -->
     <main class="center-stage">
         <div class="home-stack">
-            <h1 class="dishly-brand pop-in" style="--stagger: 0;">dishly</h1>
+            <h1 class="dishly-brand pop-in" style="--stagger: 0;">dishly.</h1>
             <div class="four-meal-row">
                 <?php foreach ($meals as $i => $m): ?>
                     <button type="button"
