@@ -3,9 +3,14 @@ require_once __DIR__ . '/../backend/config/db.php';
 
 $meals = ['breakfast', 'lunch', 'dinner', 'snack'];
 $tastes = ['sweet', 'salty', 'sour', 'spicy', 'fit'];
+$tasteChoices = ['sweet', 'sour', 'spicy', 'fit'];
 
-$selectedMeal = isset($_GET['meal']) && in_array($_GET['meal'], $meals, true) ? $_GET['meal'] : '';
-$selectedTaste = $_GET['taste'] ?? '';
+$requestedMeal = $_GET['meal'] ?? '';
+$selectedMeal = is_string($requestedMeal) && in_array($requestedMeal, $meals, true) ? $requestedMeal : '';
+$requestedTaste = $_GET['taste'] ?? '';
+$selectedTaste = is_string($requestedTaste) && ($requestedTaste === 'lucky' || in_array($requestedTaste, $tastes, true))
+    ? $requestedTaste
+    : '';
 $isEditMode = isset($_GET['edit']) && $_GET['edit'] === '1';
 
 $dishes = [];
@@ -16,6 +21,14 @@ if ($selectedMeal !== '') {
         $stmt = $pdo->prepare("SELECT * FROM dishes WHERE meal_type = ? ORDER BY RAND() LIMIT 1");
         $stmt->execute([$selectedMeal]);
         $luckyDish = $stmt->fetch();
+        if ($luckyDish) {
+            header(
+                'Location: /nutrients.php?id=' . (int)$luckyDish['id']
+                . '&meal=' . urlencode($selectedMeal)
+                . '&taste=lucky'
+            );
+            exit;
+        }
     } elseif (in_array($selectedTaste, $tastes, true)) {
         $stmt = $pdo->prepare("SELECT * FROM dishes WHERE meal_type = ? AND FIND_IN_SET(?, tastes) > 0 ORDER BY id DESC");
         $stmt->execute([$selectedMeal, $selectedTaste]);
@@ -29,12 +42,15 @@ if ($selectedMeal !== '') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dishly</title>
-    <link rel="stylesheet" href="css/base.css?v=4">
-    <link rel="stylesheet" href="css/glass.css?v=4">
-    <link rel="stylesheet" href="css/animations.css?v=4">
-    <link rel="stylesheet" href="css/components.css?v=7">
+    <link rel="stylesheet" href="/frontend/css/base.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/glass.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/animations.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/components.css?v=8">
 </head>
 <body class="pure-black-canvas">
+<?php if ($selectedMeal !== ''): ?>
+    <a href="/index.php" class="home-dot-btn" aria-label="Home" title="Home">•</a>
+<?php endif; ?>
 
 <?php if ($selectedMeal === ''): ?>
     <!-- CSAK A 4 KÖZÉPRE IGAZÍTOTT GOMB, FELÜL A DISHLY FELIRAT -->
@@ -55,10 +71,10 @@ if ($selectedMeal !== '') {
     </main>
 
 <?php elseif ($selectedTaste === ''): ?>
-    <!-- ÍZPROFILOK + LUCKY GOMBOK, CSIGAVONAL / SORBAN BEUGRÓAN, SIMA FEKETE HÁTTÉREN -->
+    <!-- ÍZPROFILOK ÉS LUCKY GOMB EGY SORBAN, FEKETE HÁTTÉREN -->
     <main class="center-stage">
         <div class="taste-stack">
-            <?php foreach ($tastes as $i => $t): ?>
+            <?php foreach ($tasteChoices as $i => $t): ?>
                 <button type="button"
                         class="glass-pill-btn taste-choice pop-in"
                         style="--stagger: <?= $i + 1 ?>;"
@@ -68,7 +84,7 @@ if ($selectedMeal !== '') {
             <?php endforeach; ?>
             <button type="button"
                     class="glass-pill-btn taste-choice lucky-choice pop-in"
-                    style="--stagger: 6;"
+                    style="--stagger: <?= count($tasteChoices) + 1 ?>;"
                     data-taste="lucky">
                 Lucky ✦
             </button>
@@ -79,14 +95,17 @@ if ($selectedMeal !== '') {
     <main class="center-stage">
         <div class="lucky-box liquid-glass pop-in" style="--stagger: 1;">
             <?php if ($luckyDish): ?>
+                <p class="eyebrow">Lucky pick</p>
                 <p class="lucky-heading">Your lucky <?= htmlspecialchars($selectedMeal) ?> is <?= htmlspecialchars($luckyDish['name']) ?></p>
                 <div class="lucky-actions">
-                    <a href="nutrients.php?id=<?= (int)$luckyDish['id'] ?>&meal=<?= urlencode($selectedMeal) ?>&taste=lucky"
-                       class="arrow-link static-arrow" title="Open">→</a>
-                    <a href="index.php?meal=<?= urlencode($selectedMeal) ?>&taste=lucky" class="btn-ghost">↻</a>
+                    <a href="/nutrients.php?id=<?= (int)$luckyDish['id'] ?>&meal=<?= urlencode($selectedMeal) ?>&taste=lucky"
+                       class="circle-icon-btn" title="Open" aria-label="Open dish">→</a>
+                    <a href="/index.php?meal=<?= urlencode($selectedMeal) ?>&taste=lucky"
+                       class="circle-icon-btn" title="Try another" aria-label="Try another dish">↻</a>
                 </div>
             <?php else: ?>
-                <p class="muted">—</p>
+                <p class="eyebrow">Lucky pick</p>
+                <p class="lucky-heading">No dishes found for this meal yet.</p>
             <?php endif; ?>
         </div>
     </main>
@@ -95,7 +114,8 @@ if ($selectedMeal !== '') {
     <!-- KÁRTYÁK + EDIT GOMB + SZERKESZTŐ MÓDBAN PIROS X ÉS + GOMB -->
     <div class="page-shell">
         <div class="toolbar-row pop-in" style="--stagger: 0;">
-            <a href="index.php?meal=<?= urlencode($selectedMeal) ?>" class="btn-ghost">←</a>
+            <a href="/index.php?meal=<?= urlencode($selectedMeal) ?>"
+               class="circle-icon-btn" aria-label="Back to tastes" title="Back to tastes">←</a>
 
             <div class="edit-cluster">
                 <button type="button"
@@ -122,9 +142,9 @@ if ($selectedMeal !== '') {
                          data-tastes="<?= htmlspecialchars($dish['tastes'], ENT_QUOTES) ?>">
 
                     <?php if ($isEditMode): ?>
-                        <a href="../backend/actions/dish_action.php?delete=<?= (int)$dish['id'] ?>&meal=<?= urlencode($selectedMeal) ?>&taste=<?= urlencode($selectedTaste) ?>"
+                        <a href="/backend/actions/dish_action.php?delete=<?= (int)$dish['id'] ?>&meal=<?= urlencode($selectedMeal) ?>&taste=<?= urlencode($selectedTaste) ?>"
                            class="red-x-btn"
-                           title="Delete">×</a>
+                           title="Delete" aria-label="Delete dish">×</a>
                     <?php endif; ?>
 
                     <div class="dish-tags">
@@ -138,7 +158,7 @@ if ($selectedMeal !== '') {
                         <p class="dish-desc" <?= $isEditMode ? 'contenteditable="true"' : '' ?>><?= htmlspecialchars($dish['description']) ?></p>
                     </div>
 
-                    <a href="nutrients.php?id=<?= (int)$dish['id'] ?>&meal=<?= urlencode($selectedMeal) ?>&taste=<?= urlencode($selectedTaste) ?>"
+                    <a href="/nutrients.php?id=<?= (int)$dish['id'] ?>&meal=<?= urlencode($selectedMeal) ?>&taste=<?= urlencode($selectedTaste) ?>"
                        class="arrow-link static-arrow"
                        title="Nutrients & Recipe">→</a>
                 </article>
@@ -149,7 +169,7 @@ if ($selectedMeal !== '') {
     <!-- ÚJ ITEM FELVÉTELE AZ AKTUÁLIS MEAL + TASTE KATEGÓRIÁBA -->
     <div class="modal-backdrop" id="createDishModal">
         <div class="modal-card liquid-glass">
-            <form method="POST" action="../backend/actions/dish_action.php">
+            <form method="POST" action="/backend/actions/dish_action.php">
                 <input type="hidden" name="meal_type" value="<?= htmlspecialchars($selectedMeal) ?>">
                 <input type="hidden" name="tastes[]" value="<?= htmlspecialchars($selectedTaste) ?>">
 
@@ -188,6 +208,6 @@ if ($selectedMeal !== '') {
     </div>
 <?php endif; ?>
 
-<script src="js/app.js?v=4"></script>
+<script src="/frontend/js/app.js?v=5"></script>
 </body>
 </html>

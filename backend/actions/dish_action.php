@@ -6,12 +6,14 @@ $allowedTastes = ['sweet', 'salty', 'sour', 'spicy', 'fit'];
 
 // TÖRLÉS (DELETE)
 if (isset($_GET['delete'])) {
-    $id = (int)$_GET['delete'];
-    $meal = $_GET['meal'] ?? 'breakfast';
-    $taste = $_GET['taste'] ?? 'fit';
+    $id = is_scalar($_GET['delete']) ? (int)$_GET['delete'] : 0;
+    $mealInput = $_GET['meal'] ?? 'breakfast';
+    $tasteInput = $_GET['taste'] ?? 'fit';
+    $meal = is_string($mealInput) && in_array($mealInput, $allowedMeals, true) ? $mealInput : 'breakfast';
+    $taste = is_string($tasteInput) && in_array($tasteInput, $allowedTastes, true) ? $tasteInput : 'fit';
     $stmt = $pdo->prepare("DELETE FROM dishes WHERE id = ?");
     $stmt->execute([$id]);
-    header("Location: ../../frontend/index.php?meal=" . urlencode($meal) . "&taste=" . urlencode($taste) . "&edit=1");
+    header("Location: /index.php?meal=" . urlencode($meal) . "&taste=" . urlencode($taste) . "&edit=1");
     exit;
 }
 
@@ -106,18 +108,26 @@ function estimateMacrosFromIngredients(string $ingredientsText, array $tastes): 
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $id = (int)($_POST['id'] ?? 0);
-    $name = trim($_POST['name'] ?? '');
-    $meal = $_POST['meal_type'] ?? 'breakfast';
-    $desc = trim($_POST['description'] ?? '');
-    $ingredientsRaw = trim($_POST['ingredients_text'] ?? '');
+    $idInput = $_POST['id'] ?? 0;
+    $nameInput = $_POST['name'] ?? '';
+    $mealInput = $_POST['meal_type'] ?? 'breakfast';
+    $descInput = $_POST['description'] ?? '';
+    $ingredientsInput = $_POST['ingredients_text'] ?? '';
     $rawTastes = $_POST['tastes'] ?? [];
 
-    if (!in_array($meal, $allowedMeals, true)) {
-        $meal = 'breakfast';
+    if (!is_scalar($idInput) || !is_string($nameInput) || !is_string($mealInput)
+        || !is_string($descInput) || !is_string($ingredientsInput)) {
+        http_response_code(400);
+        exit('Invalid form input.');
     }
 
-    $tastes = array_values(array_intersect($allowedTastes, (array)$rawTastes));
+    $id = (int)$idInput;
+    $name = trim($nameInput);
+    $meal = in_array($mealInput, $allowedMeals, true) ? $mealInput : 'breakfast';
+    $desc = trim($descInput);
+    $ingredientsRaw = trim($ingredientsInput);
+    $rawTastes = is_array($rawTastes) ? array_filter($rawTastes, 'is_string') : [];
+    $tastes = array_values(array_intersect($allowedTastes, $rawTastes));
     if (in_array('spicy', $tastes, true) && in_array('sweet', $tastes, true)) {
         $tastes = array_values(array_diff($tastes, ['sweet']));
     }
@@ -127,9 +137,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tasteStr = implode(',', $tastes);
     $firstTaste = $tastes[0];
 
+    if ($name === '' || mb_strlen($name, 'UTF-8') > 120 || mb_strlen($desc, 'UTF-8') > 255
+        || mb_strlen($ingredientsRaw, 'UTF-8') > 4000) {
+        http_response_code(400);
+        exit('Please enter valid dish details.');
+    }
+
+    $ingredientLines = preg_split('/[\r\n,;]+/', $ingredientsRaw);
+    foreach ($ingredientLines as $line) {
+        if (mb_strlen(trim($line), 'UTF-8') > 255) {
+            http_response_code(400);
+            exit('Each ingredient or instruction must be 255 characters or fewer.');
+        }
+    }
+
     if ($name !== '') {
         if ($desc === '') {
-            $desc = $ingredientsRaw !== '' ? $ingredientsRaw : ucfirst($meal) . ' · ' . $tasteStr;
+            $desc = mb_substr(
+                $ingredientsRaw !== '' ? $ingredientsRaw : ucfirst($meal) . ' · ' . $tasteStr,
+                0,
+                255,
+                'UTF-8'
+            );
         }
 
         $macros = estimateMacrosFromIngredients($ingredientsRaw . ' ' . $name . ' ' . $desc, $tastes);
@@ -146,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $macros['carb'], $macros['protein'], $macros['fat'], $macros['salt'],
                 $id
             ]);
-            header("Location: ../../frontend/index.php?meal=" . urlencode($meal) . "&taste=" . urlencode($firstTaste));
+            header("Location: /index.php?meal=" . urlencode($meal) . "&taste=" . urlencode($firstTaste));
             exit;
         } else {
             $stmt = $pdo->prepare("
@@ -160,9 +189,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $newId = (int)$pdo->lastInsertId();
 
             if ($ingredientsRaw !== '') {
-                $lines = preg_split('/[\r\n,;]+/', $ingredientsRaw);
                 $insStep = $pdo->prepare("INSERT INTO recipe_items (dish_id, step_text) VALUES (?, ?)");
-                foreach ($lines as $line) {
+                foreach ($ingredientLines as $line) {
                     $clean = trim($line);
                     if ($clean !== '') {
                         $insStep->execute([$newId, $clean]);
@@ -170,11 +198,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            header("Location: ../../frontend/index.php?meal=" . urlencode($meal) . "&taste=" . urlencode($firstTaste) . "&edit=1");
+            header("Location: /index.php?meal=" . urlencode($meal) . "&taste=" . urlencode($firstTaste) . "&edit=1");
             exit;
         }
     }
 }
 
-header("Location: ../../frontend/index.php");
+header("Location: /index.php");
 exit;

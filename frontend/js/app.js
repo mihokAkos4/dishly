@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 4 étkezés gomb
     document.querySelectorAll('.meal-glass-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            window.location.href = `index.php?meal=${encodeURIComponent(btn.dataset.meal)}`;
+            window.location.href = `/index.php?meal=${encodeURIComponent(btn.dataset.meal)}`;
         });
     });
 
@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.taste-choice').forEach(btn => {
         btn.addEventListener('click', () => {
             if (!currentMeal) return;
-            window.location.href = `index.php?meal=${encodeURIComponent(currentMeal)}&taste=${encodeURIComponent(btn.dataset.taste)}`;
+            window.location.href = `/index.php?meal=${encodeURIComponent(currentMeal)}&taste=${encodeURIComponent(btn.dataset.taste)}`;
         });
     });
 
@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const exitEditUrl = () =>
-        `index.php?meal=${encodeURIComponent(currentMeal)}&taste=${encodeURIComponent(currentTaste)}`;
+        `/index.php?meal=${encodeURIComponent(currentMeal)}&taste=${encodeURIComponent(currentTaste)}`;
 
     if (editToggle) {
         editToggle.addEventListener('click', () => {
@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (t) body.append('tastes[]', t);
                 });
 
-                await fetch('../backend/actions/dish_action.php', {
+                await fetch('/backend/actions/dish_action.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: body.toString()

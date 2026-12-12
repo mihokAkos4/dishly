@@ -2,7 +2,20 @@
 require_once __DIR__ . '/../backend/config/db.php';
 
 $ids = $pdo->query("SELECT id FROM dishes ORDER BY id ASC")->fetchAll(PDO::FETCH_COLUMN);
-$dishId = isset($_GET['id']) ? (int)$_GET['id'] : (int)($ids[0] ?? 0);
+$requestedDishId = $_GET['id'] ?? null;
+$dishId = is_scalar($requestedDishId) ? (int)$requestedDishId : (int)($ids[0] ?? 0);
+
+$returnUrl = '/index.php';
+$returnMeal = $_GET['meal'] ?? '';
+$returnTaste = $_GET['taste'] ?? '';
+$allowedMeals = ['breakfast', 'lunch', 'dinner', 'snack'];
+$allowedTastes = ['sweet', 'salty', 'sour', 'spicy', 'fit', 'lucky'];
+if (is_string($returnMeal) && in_array($returnMeal, $allowedMeals, true)) {
+    $returnUrl .= '?meal=' . urlencode($returnMeal);
+    if (is_string($returnTaste) && in_array($returnTaste, $allowedTastes, true)) {
+        $returnUrl .= '&taste=' . urlencode($returnTaste);
+    }
+}
 
 $prevId = null;
 $nextId = null;
@@ -34,26 +47,27 @@ if ($dishId > 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nutrients</title>
-    <link rel="stylesheet" href="css/base.css?v=4">
-    <link rel="stylesheet" href="css/glass.css?v=4">
-    <link rel="stylesheet" href="css/animations.css?v=4">
-    <link rel="stylesheet" href="css/components.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/base.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/glass.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/animations.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/components.css?v=8">
 </head>
 <body class="pure-black-canvas">
+<a href="/index.php" class="home-dot-btn" aria-label="Home" title="Home">•</a>
 <div class="page-shell">
-    <!-- KEREK VISSZA / ELŐRE NYILAK: HOVERRE JELENNEK MEG A HELYÜNKÖN -->
+    <!-- Kör alakú vissza / előre nyilak -->
     <div class="hover-nav-arrows">
         <div class="hover-arrow-zone">
-            <a href="index.php<?= isset($_GET['meal']) ? '?meal=' . urlencode($_GET['meal']) . '&taste=' . urlencode($_GET['taste'] ?? '') : 'index.php' ?>"
-               class="circle-hover-arrow" title="Back">←</a>
+            <a href="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>"
+               class="circle-hover-arrow" title="Back" aria-label="Back">←</a>
         </div>
 
         <div class="hover-arrow-zone">
             <?php if ($prevId): ?>
-                <a href="nutrients.php?id=<?= $prevId ?>" class="circle-hover-arrow" title="Previous">‹</a>
+                <a href="/nutrients.php?id=<?= $prevId ?>" class="circle-hover-arrow" title="Previous">‹</a>
             <?php endif; ?>
             <?php if ($nextId): ?>
-                <a href="nutrients.php?id=<?= $nextId ?>" class="circle-hover-arrow" title="Next">›</a>
+                <a href="/nutrients.php?id=<?= $nextId ?>" class="circle-hover-arrow" title="Next">›</a>
             <?php endif; ?>
         </div>
     </div>

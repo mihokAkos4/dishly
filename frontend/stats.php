@@ -23,19 +23,20 @@ $highProteinDishes = $stmt->fetchAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dishly — Overview</title>
-    <link rel="stylesheet" href="css/base.css?v=3">
-    <link rel="stylesheet" href="css/glass.css?v=3">
-    <link rel="stylesheet" href="css/animations.css?v=3">
-    <link rel="stylesheet" href="css/components.css?v=3">
+    <link rel="stylesheet" href="/frontend/css/base.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/glass.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/animations.css?v=4">
+    <link rel="stylesheet" href="/frontend/css/components.css?v=8">
 </head>
 <body>
+<a href="/index.php" class="home-dot-btn" aria-label="Home" title="Home">•</a>
 <div class="page-shell">
     <header class="glass-nav liquid-glass pop-in" style="--stagger: 0;">
-        <a href="index.php" class="brand-mark">dishly.</a>
+        <a href="/index.php" class="brand-mark">dishly.</a>
         <nav class="nav-pills">
-            <a href="index.php">Explore</a>
-            <a href="nutrients.php">Nutrients &amp; Recipe</a>
-            <a href="stats.php" class="active">Overview</a>
+            <a href="/index.php">Explore</a>
+            <a href="/nutrients.php">Nutrients &amp; Recipe</a>
+            <a href="/stats.php" class="active">Overview</a>
         </nav>
     </header>
 
@@ -73,7 +74,7 @@ $highProteinDishes = $stmt->fetchAll();
     <section class="nutrient-panel liquid-glass pop-in" style="--stagger: 5;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
             <h2 style="font-size:1rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-muted);">Protein Filter (min %)</h2>
-            <form method="GET" action="stats.php" style="display:flex; gap:0.5rem;">
+            <form method="GET" action="/stats.php" style="display:flex; gap:0.5rem;">
                 <input type="number" name="min_protein" value="<?= $minProtein ?>" min="0" max="100" class="glass-input" style="width:95px;">
                 <button type="submit" class="btn-white">Filter</button>
             </form>
@@ -82,7 +83,7 @@ $highProteinDishes = $stmt->fetchAll();
         <ul class="dot-recipe">
             <?php foreach ($highProteinDishes as $hp): ?>
                 <li>
-                    <a href="nutrients.php?id=<?= (int)$hp['id'] ?>" style="color:#fff; text-decoration:none; font-weight:500;">
+                    <a href="/nutrients.php?id=<?= (int)$hp['id'] ?>" style="color:#fff; text-decoration:none; font-weight:500;">
                         <?= htmlspecialchars($hp['name']) ?>
                     </a>
                     <span class="muted"> — <?= ucfirst($hp['meal_type']) ?> · <?= (int)$hp['protein_pct'] ?>% protein</span>

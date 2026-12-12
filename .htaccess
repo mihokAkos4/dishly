@@ -1,0 +1,2 @@
+RewriteEngine On
+RewriteRule ^frontend/(index|nutrients|stats)\.php$ /$1.php [R=301,L]
