@@ -59,7 +59,7 @@ if ($dishId > 0) {
     <div class="hover-nav-arrows">
         <div class="hover-arrow-zone">
             <a href="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>"
-               class="circle-hover-arrow" title="Back" aria-label="Back">←</a>
+               class="circle-hover-arrow" title="Back" aria-label="Back">‹</a>
         </div>
 
         <div class="hover-arrow-zone">
