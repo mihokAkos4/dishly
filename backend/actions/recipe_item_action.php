@@ -4,6 +4,7 @@ require_once __DIR__ . '/../config/db.php';
 $dishIdInput = $_POST['dish_id'] ?? $_GET['dish_id'] ?? 0;
 $dishId = is_scalar($dishIdInput) ? (int)$dishIdInput : 0;
 
+// Validate and store a new recipe step for the requested dish.
 if (isset($_POST['add_step']) && $dishId > 0) {
     $textInput = $_POST['step_text'] ?? '';
     if (!is_string($textInput)) {
@@ -25,6 +26,7 @@ if (isset($_POST['add_step']) && $dishId > 0) {
     exit;
 }
 
+// Delete only a recipe step that belongs to the requested dish.
 if (isset($_GET['del_step']) && $dishId > 0) {
     $stepId = (int)$_GET['del_step'];
     $stmt = $pdo->prepare("DELETE FROM recipe_items WHERE id = ? AND dish_id = ?");

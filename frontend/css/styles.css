@@ -1,3 +1,4 @@
+/* Legacy light-theme color tokens retained for older page components. */
 :root {
     --bg: #fafafa;
     --surface: #ffffff;
@@ -10,6 +11,7 @@
     --ok: #15803d;
 }
 
+/* Reset browser defaults and establish the legacy page typography. */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -24,6 +26,7 @@ body {
     font-size: 15px;
 }
 
+/* Legacy top bar and navigation links. */
 .topbar {
     background: var(--surface);
     border-bottom: 1px solid var(--line);
@@ -69,6 +72,7 @@ body {
     background: var(--accent-soft);
 }
 
+/* Legacy content widths and responsive column layouts. */
 .wrap {
     max-width: 960px;
     margin: 2rem auto;
@@ -96,6 +100,7 @@ body {
     }
 }
 
+/* Legacy panels and shared form controls. */
 .panel {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -104,6 +109,7 @@ body {
     margin-bottom: 1.25rem;
 }
 
+/* Legacy headings and form labels. */
 h1, h2, h3 {
     font-weight: 600;
     letter-spacing: -0.015em;
@@ -150,6 +156,7 @@ textarea:focus {
     border-color: var(--ink);
 }
 
+/* Legacy button variants and their interaction states. */
 .btn {
     display: inline-block;
     padding: 0.45rem 0.85rem;
@@ -192,6 +199,7 @@ textarea:focus {
     background: #fef2f2;
 }
 
+/* Small utility components for tags, rows, tables, and status messages. */
 .tag {
     font-size: 0.75rem;
     color: var(--muted);

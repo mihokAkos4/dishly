@@ -1,3 +1,4 @@
+/* Meal selection cards and their smaller labels. */
 .meal-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -60,7 +61,7 @@
     border-style: dashed;
 }
 
-/* Lucky eredmény kártya */
+/* Lucky result surfaces and their action buttons. */
 .lucky-banner {
     padding: 2.2rem;
     border-radius: var(--radius-xl);
@@ -100,7 +101,7 @@
     gap: 0.75rem;
 }
 
-/* Négyzet ablakocskák */
+/* Dish cards, taste tags, descriptions, and detail links. */
 .dish-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
@@ -162,7 +163,7 @@
     font-size: 1.1rem;
 }
 
-/* Kerek + gomb (csak sweet, salty, fit esetén jelenik meg) */
+/* Floating add button used on pages that provide quick item creation. */
 .fab-zone {
     position: fixed;
     right: 2rem;
@@ -201,7 +202,7 @@
     color: #070709;
 }
 
-/* Saját Liquid Glass Popup Modal */
+/* Shared modal backdrop, dialog, and form controls. */
 .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -289,7 +290,7 @@
     gap: 0.5rem;
 }
 
-/* Nutrients status barok és pontozott recept lista */
+/* Nutrition panels, progress bars, and recipe step lists. */
 .nutrient-panel {
     padding: 2rem;
     border-radius: var(--radius-xl);
@@ -342,6 +343,7 @@
     font-weight: 700;
 }
 
+/* Legacy toast surface for short status messages. */
 .toast-glass {
     padding: 0.75rem 1.2rem;
     border-radius: var(--radius-pill);
@@ -350,6 +352,7 @@
     display: inline-block;
 }
 
+/* Centered selection stages on the dark landing flow. */
 .pure-black-canvas {
     background: #050507;
 }
@@ -367,6 +370,7 @@
     padding: 2rem;
 }
 
+/* Shared circular home and navigation buttons. */
 .home-dot-btn,
 .circle-icon-btn {
     width: 44px;
@@ -411,6 +415,7 @@
     transform: scale(1.06);
 }
 
+/* Home title and meal selection layout. */
 .home-stack {
     position: relative;
     display: flex;
@@ -456,6 +461,7 @@
     background: rgba(255, 255, 255, 0.12);
 }
 
+/* Horizontal taste choices and the separated Lucky action. */
 .taste-stack {
     display: flex;
     flex-wrap: wrap;
@@ -502,6 +508,7 @@
     }
 }
 
+/* Toolbar and edit controls for dish cards. */
 .toolbar-row {
     display: flex;
     justify-content: space-between;
@@ -540,7 +547,7 @@
     color: #070709;
 }
 
-/* Kicsi piros kerek X a kártya jobb felső sarkában */
+/* Small delete control positioned just outside the card corner. */
 .red-x-btn {
     position: absolute;
     top: -10px;
@@ -565,7 +572,7 @@
     transform: scale(1.15);
 }
 
-/* Kerek nyilak nutrients.php-n: csak hoverre jelennek meg a helyükön */
+/* Circular navigation controls on the nutrition page. */
 .hover-nav-arrows {
     display: flex;
     justify-content: space-between;

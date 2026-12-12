@@ -1,16 +1,17 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Read the current filter so navigation can preserve the selected meal and taste.
     const params = new URLSearchParams(window.location.search);
     const currentMeal = params.get('meal') || '';
     const currentTaste = params.get('taste') || '';
 
-    // 4 étkezés gomb
+    // Send meal selections to the matching taste screen.
     document.querySelectorAll('.meal-glass-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             window.location.href = `/index.php?meal=${encodeURIComponent(btn.dataset.meal)}`;
         });
     });
 
-    // Ízprofil + Lucky gombok
+    // Send taste and Lucky selections to the matching result flow.
     document.querySelectorAll('.taste-choice').forEach(btn => {
         btn.addEventListener('click', () => {
             if (!currentMeal) return;
@@ -18,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // + gomb -> Create modal
+    // Open and close the dish creation dialog.
     const createModal = document.getElementById('createDishModal');
     const openCreate = document.getElementById('openCreateInTaste');
     const closeCreate = document.getElementById('closeCreateModal');
@@ -29,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
         closeCreate.addEventListener('click', () => createModal.classList.remove('is-open'));
     }
 
-    // Edit mód ki/be + módosítás mentésének megerősítése
+    // Toggle edit mode and request confirmation before saving changed cards.
     const editToggle = document.getElementById('editModeToggle');
     const confirmModal = document.getElementById('confirmSaveModal');
     const confirmSaveBtn = document.getElementById('confirmSaveBtn');
@@ -49,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return changed;
     };
 
+    // Return to the current filtered list after saving or discarding edits.
     const exitEditUrl = () =>
         `/index.php?meal=${encodeURIComponent(currentMeal)}&taste=${encodeURIComponent(currentTaste)}`;
 
@@ -77,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (confirmSaveBtn) {
         confirmSaveBtn.addEventListener('click', async () => {
+            // Submit each changed card as form-encoded data to the prepared-statement handler.
             const changes = getChangedCards();
             for (const item of changes) {
                 const body = new URLSearchParams();

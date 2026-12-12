@@ -1,2 +1,5 @@
+# Keep deployment-specific database credentials out of version control.
 backend/config/db.php
+
+# Ignore macOS filesystem metadata.
 .DS_Store

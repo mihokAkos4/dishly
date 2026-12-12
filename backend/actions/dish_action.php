@@ -4,7 +4,7 @@ require_once __DIR__ . '/../config/db.php';
 $allowedMeals = ['breakfast', 'lunch', 'dinner', 'snack'];
 $allowedTastes = ['sweet', 'salty', 'sour', 'spicy', 'fit'];
 
-// TÖRLÉS (DELETE)
+// Delete the requested dish and return to its filtered list.
 if (isset($_GET['delete'])) {
     $id = is_scalar($_GET['delete']) ? (int)$_GET['delete'] : 0;
     $mealInput = $_GET['meal'] ?? 'breakfast';
@@ -18,8 +18,8 @@ if (isset($_GET['delete'])) {
 }
 
 /**
- * Alapanyag-szöveg alapján becsült tápanyag-arányok (Carb, Protein, Fat, Salt %)
- * Százalékos eloszlás (összege 100%).
+ * Estimate carbohydrate, protein, fat, and salt ratios from ingredient text and taste tags.
+ * The returned percentages always add up to 100.
  */
 function estimateMacrosFromIngredients(string $ingredientsText, array $tastes): array
 {
@@ -30,7 +30,7 @@ function estimateMacrosFromIngredients(string $ingredientsText, array $tastes): 
     $fatScore = 25;
     $saltScore = 15;
 
-    // Fehérje források
+    // Protein-rich ingredients increase the protein estimate.
     $proteinKeywords = [
         'csirke', 'chicken', 'tojás', 'egg', 'hal', 'lazac', 'salmon', 'tőkehal',
         'marha', 'steak', 'tofu', 'fehérje', 'protein', 'joghurt', 'túró', 'sajt',
@@ -43,7 +43,7 @@ function estimateMacrosFromIngredients(string $ingredientsText, array $tastes): 
         }
     }
 
-    // Szénhidrát források
+    // Starchy and sweet ingredients increase the carbohydrate estimate.
     $carbKeywords = [
         'zab', 'oat', 'rizs', 'rice', 'kenyér', 'pirítós', 'toast', 'tészta',
         'pasta', 'burgonya', 'krumpli', 'banán', 'alma', 'méz', 'cukor', 'liszt',
@@ -56,7 +56,7 @@ function estimateMacrosFromIngredients(string $ingredientsText, array $tastes): 
         }
     }
 
-    // Zsír források
+    // Oils, nuts, and similar ingredients increase the fat estimate.
     $fatKeywords = [
         'vaj', 'butter', 'olaj', 'oil', 'olíva', 'avokádó', 'avocado', 'dió',
         'mandula', 'mogyoró', 'csoki', 'csokoládé', 'tejszín', 'mag', 'szalonna'
@@ -68,7 +68,7 @@ function estimateMacrosFromIngredients(string $ingredientsText, array $tastes): 
         }
     }
 
-    // Só / sós összetevők
+    // Salty ingredients increase the salt estimate.
     $saltKeywords = ['só', 'salt', 'szója', 'soy', 'bacon', 'szalonna', 'feta', 'olívabogyó', 'sós'];
     foreach ($saltKeywords as $kw) {
         if (mb_strpos($txt, $kw) !== false) {
@@ -108,6 +108,7 @@ function estimateMacrosFromIngredients(string $ingredientsText, array $tastes): 
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Reject malformed form fields before normalizing or saving their values.
     $idInput = $_POST['id'] ?? 0;
     $nameInput = $_POST['name'] ?? '';
     $mealInput = $_POST['meal_type'] ?? 'breakfast';
@@ -126,6 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $meal = in_array($mealInput, $allowedMeals, true) ? $mealInput : 'breakfast';
     $desc = trim($descInput);
     $ingredientsRaw = trim($ingredientsInput);
+    // Keep only supported taste tags and preserve the sweet/spicy restriction.
     $rawTastes = is_array($rawTastes) ? array_filter($rawTastes, 'is_string') : [];
     $tastes = array_values(array_intersect($allowedTastes, $rawTastes));
     if (in_array('spicy', $tastes, true) && in_array('sweet', $tastes, true)) {
@@ -137,12 +139,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tasteStr = implode(',', $tastes);
     $firstTaste = $tastes[0];
 
+    // Match the database column limits and cap the total ingredient payload.
     if ($name === '' || mb_strlen($name, 'UTF-8') > 120 || mb_strlen($desc, 'UTF-8') > 255
         || mb_strlen($ingredientsRaw, 'UTF-8') > 4000) {
         http_response_code(400);
         exit('Please enter valid dish details.');
     }
 
+    // Ensure every stored recipe line fits its database column.
     $ingredientLines = preg_split('/[\r\n,;]+/', $ingredientsRaw);
     foreach ($ingredientLines as $line) {
         if (mb_strlen(trim($line), 'UTF-8') > 255) {
@@ -151,6 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Derive a fallback description and estimate nutrition before writing.
     if ($name !== '') {
         if ($desc === '') {
             $desc = mb_substr(
@@ -164,6 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $macros = estimateMacrosFromIngredients($ingredientsRaw . ' ' . $name . ' ' . $desc, $tastes);
 
         if ($id > 0) {
+            // Update the existing dish using bound values.
             $stmt = $pdo->prepare("
                 UPDATE dishes
                 SET name = ?, meal_type = ?, tastes = ?, description = ?,
@@ -178,6 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: /index.php?meal=" . urlencode($meal) . "&taste=" . urlencode($firstTaste));
             exit;
         } else {
+            // Insert a new dish, then store each non-empty ingredient as a recipe step.
             $stmt = $pdo->prepare("
                 INSERT INTO dishes (name, meal_type, tastes, description, carb_pct, protein_pct, fat_pct, salt_pct)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)

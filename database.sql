@@ -1,11 +1,14 @@
+-- Remove existing tables before rebuilding the initial schema.
 DROP TABLE IF EXISTS recipe_items;
 DROP TABLE IF EXISTS dishes;
 
+-- Store each dish, its meal and taste categories, and its nutrition estimates.
 CREATE TABLE dishes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
     meal_type ENUM('breakfast', 'lunch', 'dinner', 'snack') NOT NULL,
-    tastes VARCHAR(100) NOT NULL, -- pl. 'spicy,salty,fit' (spicy és sweet együtt tiltva)
+    -- Example: 'spicy,salty,fit'; spicy and sweet cannot be combined.
+    tastes VARCHAR(100) NOT NULL,
     description VARCHAR(255) NOT NULL,
     carb_pct TINYINT UNSIGNED NOT NULL DEFAULT 40,
     protein_pct TINYINT UNSIGNED NOT NULL DEFAULT 30,
@@ -14,6 +17,7 @@ CREATE TABLE dishes (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Store recipe steps and remove them automatically when their dish is deleted.
 CREATE TABLE recipe_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     dish_id INT NOT NULL,
@@ -23,6 +27,7 @@ CREATE TABLE recipe_items (
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Seed the initial dish catalog and its nutrition estimates.
 INSERT INTO dishes (name, meal_type, tastes, description, carb_pct, protein_pct, fat_pct, salt_pct) VALUES
 ('Vanilla Protein Oats', 'breakfast', 'sweet,fit', 'Krémes zabkása vaníliás fehérjével és pirított mandulával.', 52, 30, 15, 3),
 ('Chili Scrambled Eggs', 'breakfast', 'spicy,salty,fit', 'Selymes rántotta friss chilivel, kovászos pirítóson.', 28, 38, 26, 8),
@@ -37,6 +42,7 @@ INSERT INTO dishes (name, meal_type, tastes, description, carb_pct, protein_pct,
 ('Spicy Roasted Chickpeas', 'snack', 'spicy,salty,fit', 'Ropogósra sült fűszeres csicseriborsó füstölt paprikával.', 54, 22, 16, 8),
 ('Green Apple & Lime Bites', 'snack', 'sour,sweet,fit', 'Friss zöldalma szeletek lime-lével és fahéjjal.', 78, 4, 15, 3);
 
+-- Seed recipe steps for dishes that have them.
 INSERT INTO recipe_items (dish_id, step_text) VALUES
 (1, '60g aprószemű zabpehely 200ml mandulatejben felfőzve'),
 (1, '1 adag (30g) vaníliás tejsavófehérje hozzákeverve'),

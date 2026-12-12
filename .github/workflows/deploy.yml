@@ -1,14 +1,18 @@
 name: Deploy Dishly to InfinityFree
 
+# Run the deployment workflow after changes reach the production branch.
 on:
   push:
     branches: [ "main" ]
 
 jobs:
+  # Sync the site files to the hosting account.
   deploy:
     runs-on: ubuntu-latest
     steps:
+      # Check out the repository before uploading it.
       - uses: actions/checkout@v4
+      # Upload public files while keeping secrets and repository metadata off-host.
       - name: FTP Sync to htdocs
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

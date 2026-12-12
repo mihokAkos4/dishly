@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../backend/config/db.php';
 
+// Load aggregate values for the overview cards and meal distribution chart.
 $totalDishes = (int)$pdo->query("SELECT COUNT(*) FROM dishes")->fetchColumn();
 $avgProtein = round((float)$pdo->query("SELECT AVG(protein_pct) FROM dishes")->fetchColumn(), 1);
 $totalSteps = (int)$pdo->query("SELECT COUNT(*) FROM recipe_items")->fetchColumn();
@@ -12,6 +13,7 @@ $mealCounts = $pdo->query("
     ORDER BY cnt DESC
 ")->fetchAll();
 
+// Clamp the user-supplied filter and bind it when selecting matching dishes.
 $minProtein = isset($_GET['min_protein']) ? max(0, min(100, (int)$_GET['min_protein'])) : 25;
 $stmt = $pdo->prepare("SELECT * FROM dishes WHERE protein_pct >= ? ORDER BY protein_pct DESC");
 $stmt->execute([$minProtein]);
@@ -31,6 +33,7 @@ $highProteinDishes = $stmt->fetchAll();
 <body>
 <a href="/index.php" class="home-dot-btn" aria-label="Home" title="Home">•</a>
 <div class="page-shell">
+    <!-- Link the overview pages from the shared site navigation. -->
     <header class="glass-nav liquid-glass pop-in" style="--stagger: 0;">
         <a href="/index.php" class="brand-mark">dishly.</a>
         <nav class="nav-pills">
@@ -40,6 +43,7 @@ $highProteinDishes = $stmt->fetchAll();
         </nav>
     </header>
 
+    <!-- Summarize the total number of dishes, average protein, and recipe steps. -->
     <section class="meal-grid" style="grid-template-columns: repeat(3, 1fr);">
         <div class="nutrient-panel liquid-glass pop-in" style="--stagger: 1; margin-bottom:0;">
             <p class="eyebrow">Total Dishes</p>
@@ -55,6 +59,7 @@ $highProteinDishes = $stmt->fetchAll();
         </div>
     </section>
 
+    <!-- Compare average nutrition values across meal categories. -->
     <section class="nutrient-panel liquid-glass pop-in" style="--stagger: 4; margin-top:1.5rem;">
         <h2 style="font-size:1rem; margin-bottom:1rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-muted);">Distribution by Meal</h2>
         <?php foreach ($mealCounts as $row): ?>
@@ -71,6 +76,7 @@ $highProteinDishes = $stmt->fetchAll();
         <?php endforeach; ?>
     </section>
 
+    <!-- Filter the dish list by its minimum protein percentage. -->
     <section class="nutrient-panel liquid-glass pop-in" style="--stagger: 5;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
             <h2 style="font-size:1rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-muted);">Protein Filter (min %)</h2>

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../backend/config/db.php';
 
+// Read dish IDs and preserve the selected meal and taste for return navigation.
 $ids = $pdo->query("SELECT id FROM dishes ORDER BY id ASC")->fetchAll(PDO::FETCH_COLUMN);
 $requestedDishId = $_GET['id'] ?? null;
 $dishId = is_scalar($requestedDishId) ? (int)$requestedDishId : (int)($ids[0] ?? 0);
@@ -22,6 +23,7 @@ if (is_string($returnMeal) && in_array($returnMeal, $allowedMeals, true)) {
 
 $prevId = null;
 $nextId = null;
+// Find adjacent dishes while keeping the current list filter in their URLs.
 if (!empty($ids) && $dishId > 0) {
     $pos = array_search($dishId, $ids, true);
     if ($pos !== false) {
@@ -32,6 +34,7 @@ if (!empty($ids) && $dishId > 0) {
 
 $dish = null;
 $steps = [];
+// Load the selected dish and its ordered recipe steps with prepared statements.
 if ($dishId > 0) {
     $stmt = $pdo->prepare("SELECT * FROM dishes WHERE id = ?");
     $stmt->execute([$dishId]);
@@ -58,7 +61,7 @@ if ($dishId > 0) {
 <body class="pure-black-canvas">
 <a href="/index.php" class="home-dot-btn" aria-label="Home" title="Home">•</a>
 <div class="page-shell">
-    <!-- Kör alakú vissza / előre nyilak -->
+    <!-- Return to the filtered dish list or move between dish details. -->
     <div class="hover-nav-arrows">
         <div class="hover-arrow-zone">
             <a href="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>"
@@ -80,6 +83,7 @@ if ($dishId > 0) {
             <h1 class="hero-title" style="font-size:2rem; margin-bottom:1.5rem;"><?= htmlspecialchars($dish['name']) ?></h1>
 
             <?php
+            // Convert the stored nutrition values into the rows shown below.
             $macros = [
                 'Carbohydrates' => (int)$dish['carb_pct'],
                 'Protein'       => (int)$dish['protein_pct'],
@@ -102,6 +106,7 @@ if ($dishId > 0) {
         </section>
 
         <section class="nutrient-panel liquid-glass pop-in" style="--stagger: 2;">
+            <!-- Render the recipe steps in their stored order. -->
             <ul class="dot-recipe">
                 <?php foreach ($steps as $st): ?>
                     <li><?= htmlspecialchars($st['step_text']) ?></li>

@@ -1,3 +1,4 @@
+/* Base translucent surface used by cards, panels, and navigation. */
 .liquid-glass {
     position: relative;
     background: linear-gradient(
@@ -15,6 +16,7 @@
         inset 0 -1px 1px rgba(255, 255, 255, 0.08);
 }
 
+/* Navigation layout, branding, and links. */
 .glass-nav {
     display: flex;
     justify-content: space-between;
@@ -55,6 +57,7 @@
     box-shadow: 0 4px 16px rgba(255, 255, 255, 0.25);
 }
 
+/* Pill-shaped controls used for meal and taste selection. */
 .glass-pill-btn {
     appearance: none;
     border: 1px solid var(--glass-border);
@@ -88,6 +91,7 @@
     box-shadow: 0 10px 30px rgba(255, 255, 255, 0.22);
 }
 
+/* Primary action button for forms and confirmations. */
 .btn-white {
     background: #ffffff;
     color: #070709;
@@ -109,6 +113,7 @@
     opacity: 0.92;
 }
 
+/* Secondary, low-emphasis actions. */
 .btn-ghost {
     background: rgba(255, 255, 255, 0.06);
     color: var(--ink-primary);

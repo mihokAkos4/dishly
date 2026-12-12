@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../backend/config/db.php';
 
+// Whitelist the meal and taste values accepted from the query string.
 $meals = ['breakfast', 'lunch', 'dinner', 'snack'];
 $tastes = ['sweet', 'salty', 'sour', 'spicy', 'fit'];
 $tasteChoices = ['sweet', 'sour', 'spicy', 'fit'];
@@ -16,6 +17,7 @@ $isEditMode = isset($_GET['edit']) && $_GET['edit'] === '1';
 $dishes = [];
 $luckyDish = null;
 
+// Fetch the requested dishes with bound parameters; Lucky goes straight to the chosen dish.
 if ($selectedMeal !== '') {
     if ($selectedTaste === 'lucky') {
         $stmt = $pdo->prepare("SELECT * FROM dishes WHERE meal_type = ? ORDER BY RAND() LIMIT 1");
@@ -53,7 +55,7 @@ if ($selectedMeal !== '') {
 <?php endif; ?>
 
 <?php if ($selectedMeal === ''): ?>
-    <!-- CSAK A 4 KÖZÉPRE IGAZÍTOTT GOMB, FELÜL A DISHLY FELIRAT -->
+    <!-- Landing view with the Dishly brand and meal selection buttons. -->
     <main class="center-stage">
         <div class="home-stack">
             <h1 class="dishly-brand pop-in" style="--stagger: 0;">dishly.</h1>
@@ -71,7 +73,7 @@ if ($selectedMeal !== '') {
     </main>
 
 <?php elseif ($selectedTaste === ''): ?>
-    <!-- ÍZPROFILOK ÉS LUCKY GOMB EGY SORBAN, FEKETE HÁTTÉREN -->
+    <!-- Taste choices appear together, with Lucky separated below them. -->
     <main class="center-stage">
         <div class="taste-options">
             <div class="taste-stack">
@@ -115,7 +117,7 @@ if ($selectedMeal !== '') {
     </main>
 
 <?php else: ?>
-    <!-- KÁRTYÁK + EDIT GOMB + SZERKESZTŐ MÓDBAN PIROS X ÉS + GOMB -->
+    <!-- Show matching dishes and the controls available in edit mode. -->
     <div class="page-shell">
         <div class="toolbar-row pop-in" style="--stagger: 0;">
             <a href="/index.php?meal=<?= urlencode($selectedMeal) ?>"
@@ -170,7 +172,7 @@ if ($selectedMeal !== '') {
         </section>
     </div>
 
-    <!-- ÚJ ITEM FELVÉTELE AZ AKTUÁLIS MEAL + TASTE KATEGÓRIÁBA -->
+    <!-- Create a dish in the currently selected meal and taste category. -->
     <div class="modal-backdrop" id="createDishModal">
         <div class="modal-card liquid-glass">
             <form method="POST" action="/backend/actions/dish_action.php">
@@ -200,7 +202,7 @@ if ($selectedMeal !== '') {
         </div>
     </div>
 
-    <!-- MENTÉS MEGERŐSÍTŐ POPUP, HA EDIT MÓDBAN VÁLTOZTATTÁL -->
+    <!-- Confirm or discard edits before leaving edit mode. -->
     <div class="modal-backdrop" id="confirmSaveModal">
         <div class="modal-card liquid-glass" style="max-width:360px; text-align:center;">
             <p style="margin-bottom:1.2rem; font-weight:500;">Save changes?</p>

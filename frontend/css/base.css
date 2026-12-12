@@ -1,3 +1,4 @@
+/* Shared colors, text colors, and corner radii for the dark theme. */
 :root {
     --bg-base: #070709;
     --bg-elevated: #111115;
@@ -13,12 +14,14 @@
     --radius-pill: 999px;
 }
 
+/* Reset browser defaults so components share a predictable box model. */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
+/* Set the default typography and page colors. */
 html, body {
     min-height: 100vh;
     background-color: var(--bg-base);
@@ -28,7 +31,7 @@ html, body {
     overflow-x: hidden;
 }
 
-/* Finom monokróm fényfoltok a Liquid Glass töréshez */
+/* Add blurred monochrome highlights behind the glass surfaces. */
 body::before,
 body::after {
     content: "";
@@ -55,6 +58,7 @@ body::after {
     background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 70%);
 }
 
+/* Keep page content centered above the background effects. */
 .page-shell {
     position: relative;
     z-index: 1;
@@ -63,6 +67,7 @@ body::after {
     padding: 1.5rem 1.5rem 5rem;
 }
 
+/* Reusable muted text, section labels, and page headings. */
 .muted {
     color: var(--ink-secondary);
 }

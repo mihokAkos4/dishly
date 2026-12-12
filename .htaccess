@@ -1,2 +1,3 @@
 RewriteEngine On
+# Redirect legacy PHP URLs to their root-level entry points.
 RewriteRule ^frontend/(index|nutrients|stats)\.php$ /$1.php [R=301,L]
