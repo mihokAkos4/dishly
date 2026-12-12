@@ -597,6 +597,11 @@
     transition: opacity 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
 }
 
+.short-back-arrow {
+    display: inline-block;
+    transform: scaleX(0.65);
+}
+
 .hover-arrow-zone:hover .circle-hover-arrow {
     opacity: 1;
 }
