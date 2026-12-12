@@ -32,7 +32,7 @@ if ($selectedMeal !== '') {
     <link rel="stylesheet" href="css/base.css?v=4">
     <link rel="stylesheet" href="css/glass.css?v=4">
     <link rel="stylesheet" href="css/animations.css?v=4">
-    <link rel="stylesheet" href="css/components.css?v=6">
+    <link rel="stylesheet" href="css/components.css?v=7">
 </head>
 <body class="pure-black-canvas">
 

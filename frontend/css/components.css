@@ -343,13 +343,17 @@
 }
 
 .home-stack {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5rem;
 }
 
 .dishly-brand {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 5rem);
+    left: 0;
     color: #ffffff;
     font-size: clamp(2.5rem, 7vw, 4.5rem);
     font-weight: 800;
