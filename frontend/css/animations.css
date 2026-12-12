@@ -103,3 +103,11 @@
         width: var(--target-w, 50%);
     }
 }
+
+/* Nyilacska hover: marad vízszintes/irányban, felfelé mutatás nélkül */
+.arrow-link:hover {
+    background: #ffffff !important;
+    color: #070709 !important;
+    transform: scale(1.12) !important;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.45);
+}

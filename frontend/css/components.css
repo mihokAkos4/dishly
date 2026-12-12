@@ -324,3 +324,171 @@
     font-size: 0.86rem;
     display: inline-block;
 }
+
+.pure-black-canvas {
+    background: #050507;
+}
+
+.pure-black-canvas::before,
+.pure-black-canvas::after {
+    display: none;
+}
+
+.center-stage {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.four-meal-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+}
+
+.meal-glass-btn {
+    min-width: 170px;
+    padding: 1.35rem 2.1rem;
+    border-radius: var(--radius-xl);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+    cursor: pointer;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background 0.25s ease;
+}
+
+.meal-glass-btn:hover {
+    transform: translateY(-4px) scale(1.04);
+    border-color: var(--glass-border-strong);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.taste-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    max-width: 260px;
+}
+
+.taste-choice {
+    width: 100%;
+    text-align: center;
+}
+
+.toolbar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.edit-cluster {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.is-active-mode {
+    background: #ffffff !important;
+    color: #070709 !important;
+    border-color: #ffffff !important;
+}
+
+.mini-plus-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border-strong);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.mini-plus-btn:hover {
+    transform: scale(1.08);
+    background: #ffffff;
+    color: #070709;
+}
+
+/* Kicsi piros kerek X a kártya jobb felső sarkában */
+.red-x-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ef4444;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    transition: transform 0.2s ease;
+}
+
+.red-x-btn:hover {
+    transform: scale(1.15);
+}
+
+/* Kerek nyilak nutrients.php-n: csak hoverre jelennek meg a helyükön */
+.hover-nav-arrows {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    min-height: 48px;
+}
+
+.hover-arrow-zone {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.25rem;
+}
+
+.circle-hover-arrow {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: #ffffff;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.hover-arrow-zone:hover .circle-hover-arrow {
+    opacity: 1;
+}
+
+.circle-hover-arrow:hover {
+    background: #ffffff;
+    color: #070709;
+    transform: scale(1.06);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}

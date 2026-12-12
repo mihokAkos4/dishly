@@ -1,76 +1,100 @@
 document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const currentMeal = params.get('meal') || '';
+    const currentTaste = params.get('taste') || '';
 
     // 4 étkezés gomb
-    document.querySelectorAll('.meal-btn').forEach(btn => {
+    document.querySelectorAll('.meal-glass-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            const meal = btn.dataset.meal;
-            window.location.href = `index.php?meal=${encodeURIComponent(meal)}`;
+            window.location.href = `index.php?meal=${encodeURIComponent(btn.dataset.meal)}`;
         });
     });
 
     // Ízprofil + Lucky gombok
-    document.querySelectorAll('.taste-btn').forEach(btn => {
+    document.querySelectorAll('.taste-choice').forEach(btn => {
         btn.addEventListener('click', () => {
-            const taste = btn.dataset.taste;
             if (!currentMeal) return;
-            window.location.href = `index.php?meal=${encodeURIComponent(currentMeal)}&taste=${encodeURIComponent(taste)}`;
+            window.location.href = `index.php?meal=${encodeURIComponent(currentMeal)}&taste=${encodeURIComponent(btn.dataset.taste)}`;
         });
     });
 
-    // + gomb -> Add Modal
-    const dishModal = document.getElementById('dishModal');
-    const openAdd = document.getElementById('openAddModal');
-    const closeAdd = document.getElementById('closeAddModal');
-    const cancelAdd = document.getElementById('cancelAddModal');
-
-    if (openAdd && dishModal) {
-        openAdd.addEventListener('click', () => dishModal.classList.add('is-open'));
+    // + gomb -> Create modal
+    const createModal = document.getElementById('createDishModal');
+    const openCreate = document.getElementById('openCreateInTaste');
+    const closeCreate = document.getElementById('closeCreateModal');
+    if (openCreate && createModal) {
+        openCreate.addEventListener('click', () => createModal.classList.add('is-open'));
     }
-    [closeAdd, cancelAdd].forEach(el => {
-        if (el && dishModal) {
-            el.addEventListener('click', () => dishModal.classList.remove('is-open'));
-        }
-    });
-
-    // Nutrients Edit & Delete modálok
-    const openEdit = document.getElementById('openEditModal');
-    const openDel = document.getElementById('openDeleteModal');
-    if (openEdit) {
-        openEdit.addEventListener('click', () => document.getElementById('editModal')?.classList.add('is-open'));
-    }
-    if (openDel) {
-        openDel.addEventListener('click', () => document.getElementById('deleteModal')?.classList.add('is-open'));
+    if (closeCreate && createModal) {
+        closeCreate.addEventListener('click', () => createModal.classList.remove('is-open'));
     }
 
-    document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.getElementById(btn.dataset.close)?.classList.remove('is-open');
+    // Edit mód ki/be + módosítás mentésének megerősítése
+    const editToggle = document.getElementById('editModeToggle');
+    const confirmModal = document.getElementById('confirmSaveModal');
+    const confirmSaveBtn = document.getElementById('confirmSaveBtn');
+    const discardChangesBtn = document.getElementById('discardChangesBtn');
+
+    const getChangedCards = () => {
+        const changed = [];
+        document.querySelectorAll('.dish-square').forEach(card => {
+            const titleEl = card.querySelector('.dish-title');
+            const descEl = card.querySelector('.dish-desc');
+            const name = (titleEl?.textContent || '').trim();
+            const desc = (descEl?.textContent || '').trim();
+            if (name !== card.dataset.origName || desc !== card.dataset.origDesc) {
+                changed.push({ card, name, desc });
+            }
         });
-    });
+        return changed;
+    };
 
-    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-        backdrop.addEventListener('click', (e) => {
-            if (e.target === backdrop) backdrop.classList.remove('is-open');
+    const exitEditUrl = () =>
+        `index.php?meal=${encodeURIComponent(currentMeal)}&taste=${encodeURIComponent(currentTaste)}`;
+
+    if (editToggle) {
+        editToggle.addEventListener('click', () => {
+            const isActive = editToggle.dataset.editActive === '1';
+            if (!isActive) {
+                window.location.href = `${exitEditUrl()}&edit=1`;
+                return;
+            }
+
+            const changes = getChangedCards();
+            if (changes.length > 0 && confirmModal) {
+                confirmModal.classList.add('is-open');
+            } else {
+                window.location.href = exitEditUrl();
+            }
         });
-    });
+    }
 
-    // Spicy és Sweet egymás kizárása a checkboxoknál
-    const checkGroup = document.getElementById('tasteCheckGroup');
-    if (checkGroup) {
-        const syncSpicySweet = () => {
-            const spicy = checkGroup.querySelector('input[value="spicy"]');
-            const sweet = checkGroup.querySelector('input[value="sweet"]');
-            if (!spicy || !sweet) return;
+    if (discardChangesBtn) {
+        discardChangesBtn.addEventListener('click', () => {
+            window.location.href = exitEditUrl();
+        });
+    }
 
-            sweet.disabled = spicy.checked;
-            sweet.closest('.taste-check-pill')?.classList.toggle('is-disabled', spicy.checked);
+    if (confirmSaveBtn) {
+        confirmSaveBtn.addEventListener('click', async () => {
+            const changes = getChangedCards();
+            for (const item of changes) {
+                const body = new URLSearchParams();
+                body.set('id', item.card.dataset.dishId);
+                body.set('name', item.name);
+                body.set('description', item.desc);
+                body.set('meal_type', item.card.dataset.meal || currentMeal);
+                (item.card.dataset.tastes || currentTaste).split(',').forEach(t => {
+                    if (t) body.append('tastes[]', t);
+                });
 
-            spicy.disabled = sweet.checked;
-            spicy.closest('.taste-check-pill')?.classList.toggle('is-disabled', sweet.checked);
-        };
-        checkGroup.addEventListener('change', syncSpicySweet);
-        syncSpicySweet();
+                await fetch('../backend/actions/dish_action.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body.toString()
+                });
+            }
+            window.location.href = exitEditUrl();
+        });
     }
 });

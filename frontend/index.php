@@ -1,16 +1,12 @@
 <?php
 require_once __DIR__ . '/../backend/config/db.php';
 
-$meals = [
-    'breakfast' => 'Morning fuel',
-    'lunch'     => 'Midday balance',
-    'dinner'    => 'Evening plate',
-    'snack'     => 'Quick bite'
-];
+$meals = ['breakfast', 'lunch', 'dinner', 'snack'];
 $tastes = ['sweet', 'salty', 'sour', 'spicy', 'fit'];
 
-$selectedMeal = isset($_GET['meal']) && array_key_exists($_GET['meal'], $meals) ? $_GET['meal'] : '';
+$selectedMeal = isset($_GET['meal']) && in_array($_GET['meal'], $meals, true) ? $_GET['meal'] : '';
 $selectedTaste = $_GET['taste'] ?? '';
+$isEditMode = isset($_GET['edit']) && $_GET['edit'] === '1';
 
 $dishes = [];
 $luckyDish = null;
@@ -26,192 +22,169 @@ if ($selectedMeal !== '') {
         $dishes = $stmt->fetchAll();
     }
 }
-
-$showAddFab = in_array($selectedTaste, ['sweet', 'salty', 'fit'], true);
-$msg = $_GET['msg'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dishly — Curated Plates</title>
-    <link rel="stylesheet" href="css/base.css?v=3">
-    <link rel="stylesheet" href="css/glass.css?v=3">
-    <link rel="stylesheet" href="css/animations.css?v=3">
-    <link rel="stylesheet" href="css/components.css?v=3">
+    <title>Dishly</title>
+    <link rel="stylesheet" href="css/base.css?v=4">
+    <link rel="stylesheet" href="css/glass.css?v=4">
+    <link rel="stylesheet" href="css/animations.css?v=4">
+    <link rel="stylesheet" href="css/components.css?v=4">
 </head>
-<body>
-<div class="page-shell">
-    <header class="glass-nav liquid-glass pop-in" style="--stagger: 0;">
-        <a href="index.php" class="brand-mark">dishly.</a>
-        <nav class="nav-pills">
-            <a href="index.php" class="active">Explore</a>
-            <a href="nutrients.php">Nutrients &amp; Recipe</a>
-            <a href="stats.php">Overview</a>
-        </nav>
-    </header>
+<body class="pure-black-canvas">
 
-    <?php if ($msg === 'created'): ?>
-        <div class="toast-glass liquid-glass pop-in">Új étel elmentve az adatbázisba.</div>
-    <?php elseif ($msg === 'deleted'): ?>
-        <div class="toast-glass liquid-glass pop-in">Étel törölve.</div>
-    <?php endif; ?>
-
-    <section class="pop-in" style="--stagger: 1;">
-        <p class="eyebrow">Minimalist Meal Discovery</p>
-        <h1 class="hero-title">What are you craving?</h1>
-    </section>
-
-    <!-- 1. LÉPÉS: 4 KLIKKELHETŐ MENÜPONT -->
-    <section class="meal-grid">
-        <?php $i = 1; foreach ($meals as $mealKey => $subtitle): $i++; ?>
-            <button type="button"
-                    class="meal-btn liquid-glass pop-in <?= $selectedMeal === $mealKey ? 'is-active' : '' ?>"
-                    style="--stagger: <?= $i ?>;"
-                    data-meal="<?= $mealKey ?>">
-                <span class="meal-name"><?= ucfirst($mealKey) ?></span>
-                <span class="meal-sub"><?= $subtitle ?></span>
-            </button>
-        <?php endforeach; ?>
-    </section>
-
-    <!-- 2. LÉPÉS: ÍZPROFILOK + LUCKY -->
-    <?php if ($selectedMeal !== ''): ?>
-        <section class="taste-bar">
-            <?php $tIndex = 0; foreach ($tastes as $t): $tIndex++; ?>
+<?php if ($selectedMeal === ''): ?>
+    <!-- CSAK A 4 KÖZÉPRE IGAZÍTOTT GOMB, SEMMI MÁS SZÖVEG VAGY NAVBAR -->
+    <main class="center-stage">
+        <div class="four-meal-row">
+            <?php foreach ($meals as $i => $m): ?>
                 <button type="button"
-                        class="glass-pill-btn taste-btn pop-in <?= $selectedTaste === $t ? 'is-active' : '' ?>"
-                        style="--stagger: <?= $tIndex ?>;"
+                        class="meal-glass-btn liquid-glass pop-in"
+                        style="--stagger: <?= $i + 1 ?>;"
+                        data-meal="<?= $m ?>">
+                    <?= ucfirst($m) ?>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    </main>
+
+<?php elseif ($selectedTaste === ''): ?>
+    <!-- ÍZPROFILOK + LUCKY GOMBOK, CSIGAVONAL / SORBAN BEUGRÓAN, SIMA FEKETE HÁTTÉREN -->
+    <main class="center-stage">
+        <div class="taste-stack">
+            <?php foreach ($tastes as $i => $t): ?>
+                <button type="button"
+                        class="glass-pill-btn taste-choice pop-in"
+                        style="--stagger: <?= $i + 1 ?>;"
                         data-taste="<?= $t ?>">
                     <?= ucfirst($t) ?>
                 </button>
             <?php endforeach; ?>
             <button type="button"
-                    class="glass-pill-btn taste-btn lucky-btn pop-in <?= $selectedTaste === 'lucky' ? 'is-active' : '' ?>"
+                    class="glass-pill-btn taste-choice lucky-choice pop-in"
                     style="--stagger: 6;"
                     data-taste="lucky">
                 Lucky ✦
             </button>
-        </section>
-    <?php endif; ?>
+        </div>
+    </main>
 
-    <!-- 3. LÉPÉS: LUCKY EREDMÉNY VAGY NÉGYZET KÁRTYÁK -->
-    <?php if ($selectedTaste === 'lucky'): ?>
-        <section class="lucky-banner liquid-glass pop-in" style="--stagger: 1;">
+<?php elseif ($selectedTaste === 'lucky'): ?>
+    <main class="center-stage">
+        <div class="lucky-box liquid-glass pop-in" style="--stagger: 1;">
             <?php if ($luckyDish): ?>
-                <p class="eyebrow">Random Pick</p>
-                <h2>Your lucky <?= htmlspecialchars($selectedMeal) ?> is <?= htmlspecialchars($luckyDish['name']) ?></h2>
-                <p class="muted" style="margin-bottom: 1.5rem;"><?= htmlspecialchars($luckyDish['description']) ?></p>
-                <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
-                    <a href="nutrients.php?id=<?= (int)$luckyDish['id'] ?>" class="btn-white">View Nutrients &amp; Recipe →</a>
-                    <a href="index.php?meal=<?= urlencode($selectedMeal) ?>&taste=lucky" class="btn-ghost">Spin again</a>
+                <p class="lucky-heading">Your lucky <?= htmlspecialchars($selectedMeal) ?> is <?= htmlspecialchars($luckyDish['name']) ?></p>
+                <div class="lucky-actions">
+                    <a href="nutrients.php?id=<?= (int)$luckyDish['id'] ?>&meal=<?= urlencode($selectedMeal) ?>&taste=lucky"
+                       class="arrow-link static-arrow" title="Open">→</a>
+                    <a href="index.php?meal=<?= urlencode($selectedMeal) ?>&taste=lucky" class="btn-ghost">↻</a>
                 </div>
             <?php else: ?>
-                <p class="muted">Nincs még étel ebben a kategóriában.</p>
+                <p class="muted">—</p>
             <?php endif; ?>
-        </section>
-    <?php elseif ($selectedTaste !== ''): ?>
-        <?php if (empty($dishes)): ?>
-            <div class="lucky-banner liquid-glass pop-in">
-                <p class="muted">Még nincs étel ebben a kombinációban. Adj hozzá egyet a + gombbal!</p>
+        </div>
+    </main>
+
+<?php else: ?>
+    <!-- KÁRTYÁK + EDIT GOMB + SZERKESZTŐ MÓDBAN PIROS X ÉS + GOMB -->
+    <div class="page-shell">
+        <div class="toolbar-row pop-in" style="--stagger: 0;">
+            <a href="index.php?meal=<?= urlencode($selectedMeal) ?>" class="btn-ghost">←</a>
+
+            <div class="edit-cluster">
+                <button type="button"
+                        id="editModeToggle"
+                        class="btn-ghost <?= $isEditMode ? 'is-active-mode' : '' ?>"
+                        data-edit-active="<?= $isEditMode ? '1' : '0' ?>">
+                    Edit
+                </button>
+
+                <?php if ($isEditMode): ?>
+                    <button type="button" id="openCreateInTaste" class="mini-plus-btn" title="Add item">+</button>
+                <?php endif; ?>
             </div>
-        <?php else: ?>
-            <section class="dish-grid">
-                <?php foreach ($dishes as $idx => $dish): ?>
-                    <article class="dish-square liquid-glass pop-in" style="--stagger: <?= $idx + 1 ?>;">
-                        <div class="dish-tags">
-                            <?php foreach (explode(',', $dish['tastes']) as $tag): ?>
-                                <span class="taste-chip"><?= htmlspecialchars($tag) ?></span>
-                            <?php endforeach; ?>
-                        </div>
+        </div>
 
-                        <div>
-                            <h3 class="dish-title"><?= htmlspecialchars($dish['name']) ?></h3>
-                            <p class="dish-desc"><?= htmlspecialchars($dish['description']) ?></p>
-                        </div>
+        <section class="dish-grid">
+            <?php foreach ($dishes as $idx => $dish): ?>
+                <article class="dish-square liquid-glass pop-in <?= $isEditMode ? 'is-editing' : '' ?>"
+                         style="--stagger: <?= $idx + 1 ?>;"
+                         data-dish-id="<?= (int)$dish['id'] ?>"
+                         data-orig-name="<?= htmlspecialchars($dish['name'], ENT_QUOTES) ?>"
+                         data-orig-desc="<?= htmlspecialchars($dish['description'], ENT_QUOTES) ?>"
+                         data-meal="<?= htmlspecialchars($selectedMeal, ENT_QUOTES) ?>"
+                         data-tastes="<?= htmlspecialchars($dish['tastes'], ENT_QUOTES) ?>">
 
-                        <a href="nutrients.php?id=<?= (int)$dish['id'] ?>" class="arrow-link" title="Nutrients & Recipe">→</a>
-                    </article>
-                <?php endforeach; ?>
-            </section>
-        <?php endif; ?>
-    <?php endif; ?>
-</div>
+                    <?php if ($isEditMode): ?>
+                        <a href="../backend/actions/dish_action.php?delete=<?= (int)$dish['id'] ?>&meal=<?= urlencode($selectedMeal) ?>&taste=<?= urlencode($selectedTaste) ?>"
+                           class="red-x-btn"
+                           title="Delete">×</a>
+                    <?php endif; ?>
 
-<!-- KEREK + GOMB (CSAK SWEET, SALTY, FIT OLDALAKON) -->
-<?php if ($showAddFab): ?>
-    <div class="fab-zone" title="Új étel hozzáadása">
-        <button type="button" class="fab-plus" id="openAddModal">+</button>
+                    <div class="dish-tags">
+                        <?php foreach (explode(',', $dish['tastes']) as $tag): ?>
+                            <span class="taste-chip"><?= htmlspecialchars($tag) ?></span>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="dish-body">
+                        <h3 class="dish-title" <?= $isEditMode ? 'contenteditable="true"' : '' ?>><?= htmlspecialchars($dish['name']) ?></h3>
+                        <p class="dish-desc" <?= $isEditMode ? 'contenteditable="true"' : '' ?>><?= htmlspecialchars($dish['description']) ?></p>
+                    </div>
+
+                    <a href="nutrients.php?id=<?= (int)$dish['id'] ?>&meal=<?= urlencode($selectedMeal) ?>&taste=<?= urlencode($selectedTaste) ?>"
+                       class="arrow-link static-arrow"
+                       title="Nutrients & Recipe">→</a>
+                </article>
+            <?php endforeach; ?>
+        </section>
+    </div>
+
+    <!-- ÚJ ITEM FELVÉTELE AZ AKTUÁLIS MEAL + TASTE KATEGÓRIÁBA -->
+    <div class="modal-backdrop" id="createDishModal">
+        <div class="modal-card liquid-glass">
+            <form method="POST" action="../backend/actions/dish_action.php">
+                <input type="hidden" name="meal_type" value="<?= htmlspecialchars($selectedMeal) ?>">
+                <input type="hidden" name="tastes[]" value="<?= htmlspecialchars($selectedTaste) ?>">
+
+                <div class="form-row">
+                    <label>Name</label>
+                    <input type="text" name="name" class="glass-input" required placeholder="Dish name">
+                </div>
+
+                <div class="form-row">
+                    <label>Description</label>
+                    <input type="text" name="description" class="glass-input" placeholder="Short description">
+                </div>
+
+                <div class="form-row">
+                    <label>Ingredients (AI estimates Carb, Protein, Fat, Salt %)</label>
+                    <textarea name="ingredients_text" class="glass-input" rows="3" required placeholder="pl. 3 tojás, avokádó, teljes kiőrlésű kenyér, só"></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-ghost" id="closeCreateModal">Cancel</button>
+                    <button type="submit" class="btn-white">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MENTÉS MEGERŐSÍTŐ POPUP, HA EDIT MÓDBAN VÁLTOZTATTÁL -->
+    <div class="modal-backdrop" id="confirmSaveModal">
+        <div class="modal-card liquid-glass" style="max-width:360px; text-align:center;">
+            <p style="margin-bottom:1.2rem; font-weight:500;">Save changes?</p>
+            <div class="modal-actions" style="justify-content:center;">
+                <button type="button" class="btn-ghost" id="discardChangesBtn">Discard</button>
+                <button type="button" class="btn-white" id="confirmSaveBtn">Save</button>
+            </div>
+        </div>
     </div>
 <?php endif; ?>
 
-<!-- SAJÁT LIQUID GLASS POPUP MODAL (CREATE) -->
-<div class="modal-backdrop" id="dishModal">
-    <div class="modal-card liquid-glass">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1rem;">
-            <h2 style="font-size:1.25rem; font-weight:600;">Add New Dish</h2>
-            <button type="button" class="btn-ghost" id="closeAddModal" style="padding:0.35rem 0.75rem;">✕</button>
-        </div>
-
-        <form method="POST" action="../backend/actions/dish_action.php">
-            <div class="form-row">
-                <label>Dish Name *</label>
-                <input type="text" name="name" class="glass-input" required placeholder="pl. Chili Lime Shrimp">
-            </div>
-
-            <div class="form-row">
-                <label>Meal Category</label>
-                <select name="meal_type" class="glass-input">
-                    <?php foreach (array_keys($meals) as $mKey): ?>
-                        <option value="<?= $mKey ?>" <?= $selectedMeal === $mKey ? 'selected' : '' ?>>
-                            <?= ucfirst($mKey) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
-            <div class="form-row">
-                <label>Taste Tags (Spicy &amp; Sweet cannot be combined)</label>
-                <div class="taste-checks" id="tasteCheckGroup">
-                    <?php foreach ($tastes as $t): ?>
-                        <label class="taste-check-pill">
-                            <input type="checkbox" name="tastes[]" value="<?= $t ?>"
-                                   <?= $selectedTaste === $t ? 'checked' : '' ?>>
-                            <span><?= ucfirst($t) ?></span>
-                        </label>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-
-            <div class="form-row">
-                <label>Short Hover Description *</label>
-                <input type="text" name="description" class="glass-input" required placeholder="Rövid leírás, ami hoverre megjelenik">
-            </div>
-
-            <div class="form-row">
-                <label>Nutrients (%)</label>
-                <div class="macro-inputs">
-                    <input type="number" name="carb_pct" class="glass-input" value="40" min="0" max="100" title="Carb %">
-                    <input type="number" name="protein_pct" class="glass-input" value="30" min="0" max="100" title="Protein %">
-                    <input type="number" name="fat_pct" class="glass-input" value="20" min="0" max="100" title="Fat %">
-                    <input type="number" name="salt_pct" class="glass-input" value="10" min="0" max="100" title="Salt %">
-                </div>
-            </div>
-
-            <div class="form-row">
-                <label>First Recipe Ingredient / Step (optional)</label>
-                <input type="text" name="first_step" class="glass-input" placeholder="pl. 200g csirkemell, 1 tk chilipehely">
-            </div>
-
-            <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.2rem;">
-                <button type="button" class="btn-ghost" id="cancelAddModal">Cancel</button>
-                <button type="submit" class="btn-white">Save Dish</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<script src="js/app.js?v=3"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>
