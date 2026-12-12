@@ -45,7 +45,7 @@ if ($selectedMeal !== '') {
     <link rel="stylesheet" href="/frontend/css/base.css?v=4">
     <link rel="stylesheet" href="/frontend/css/glass.css?v=4">
     <link rel="stylesheet" href="/frontend/css/animations.css?v=4">
-    <link rel="stylesheet" href="/frontend/css/components.css?v=8">
+    <link rel="stylesheet" href="/frontend/css/components.css?v=9">
 </head>
 <body class="pure-black-canvas">
 <?php if ($selectedMeal !== ''): ?>
@@ -73,21 +73,25 @@ if ($selectedMeal !== '') {
 <?php elseif ($selectedTaste === ''): ?>
     <!-- ÍZPROFILOK ÉS LUCKY GOMB EGY SORBAN, FEKETE HÁTTÉREN -->
     <main class="center-stage">
-        <div class="taste-stack">
-            <?php foreach ($tasteChoices as $i => $t): ?>
+        <div class="taste-options">
+            <div class="taste-stack">
+                <?php foreach ($tasteChoices as $i => $t): ?>
+                    <button type="button"
+                            class="glass-pill-btn taste-choice pop-in"
+                            style="--stagger: <?= $i + 1 ?>;"
+                            data-taste="<?= $t ?>">
+                        <?= ucfirst($t) ?>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+            <div class="taste-lucky-row">
                 <button type="button"
-                        class="glass-pill-btn taste-choice pop-in"
-                        style="--stagger: <?= $i + 1 ?>;"
-                        data-taste="<?= $t ?>">
-                    <?= ucfirst($t) ?>
+                        class="glass-pill-btn taste-choice lucky-choice pop-in"
+                        style="--stagger: <?= count($tasteChoices) + 1 ?>;"
+                        data-taste="lucky">
+                    lucky
                 </button>
-            <?php endforeach; ?>
-            <button type="button"
-                    class="glass-pill-btn taste-choice lucky-choice pop-in"
-                    style="--stagger: <?= count($tasteChoices) + 1 ?>;"
-                    data-taste="lucky">
-                Lucky ✦
-            </button>
+            </div>
         </div>
     </main>
 
@@ -115,7 +119,7 @@ if ($selectedMeal !== '') {
     <div class="page-shell">
         <div class="toolbar-row pop-in" style="--stagger: 0;">
             <a href="/index.php?meal=<?= urlencode($selectedMeal) ?>"
-               class="circle-icon-btn" aria-label="Back to tastes" title="Back to tastes">←</a>
+               class="circle-icon-btn" aria-label="Back to tastes" title="Back to tastes">‹</a>
 
             <div class="edit-cluster">
                 <button type="button"

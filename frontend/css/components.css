@@ -465,6 +465,21 @@
     max-width: 920px;
 }
 
+.taste-options {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    max-width: 920px;
+}
+
+.taste-lucky-row {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
 .taste-choice {
     min-width: 125px;
     text-align: center;
@@ -480,6 +495,10 @@
 
     .taste-choice {
         min-width: 105px;
+    }
+
+    .taste-options {
+        max-width: 390px;
     }
 }
 

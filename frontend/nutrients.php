@@ -50,7 +50,7 @@ if ($dishId > 0) {
     <link rel="stylesheet" href="/frontend/css/base.css?v=4">
     <link rel="stylesheet" href="/frontend/css/glass.css?v=4">
     <link rel="stylesheet" href="/frontend/css/animations.css?v=4">
-    <link rel="stylesheet" href="/frontend/css/components.css?v=8">
+    <link rel="stylesheet" href="/frontend/css/components.css?v=9">
 </head>
 <body class="pure-black-canvas">
 <a href="/index.php" class="home-dot-btn" aria-label="Home" title="Home">•</a>
