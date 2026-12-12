@@ -32,22 +32,25 @@ if ($selectedMeal !== '') {
     <link rel="stylesheet" href="css/base.css?v=4">
     <link rel="stylesheet" href="css/glass.css?v=4">
     <link rel="stylesheet" href="css/animations.css?v=4">
-    <link rel="stylesheet" href="css/components.css?v=4">
+    <link rel="stylesheet" href="css/components.css?v=5">
 </head>
 <body class="pure-black-canvas">
 
 <?php if ($selectedMeal === ''): ?>
-    <!-- CSAK A 4 KÖZÉPRE IGAZÍTOTT GOMB, SEMMI MÁS SZÖVEG VAGY NAVBAR -->
+    <!-- CSAK A 4 KÖZÉPRE IGAZÍTOTT GOMB, FELÜL A DISHLY FELIRAT -->
     <main class="center-stage">
-        <div class="four-meal-row">
-            <?php foreach ($meals as $i => $m): ?>
-                <button type="button"
-                        class="meal-glass-btn liquid-glass pop-in"
-                        style="--stagger: <?= $i + 1 ?>;"
-                        data-meal="<?= $m ?>">
-                    <?= ucfirst($m) ?>
-                </button>
-            <?php endforeach; ?>
+        <div class="home-stack">
+            <h1 class="dishly-brand pop-in" style="--stagger: 0;">dishly</h1>
+            <div class="four-meal-row">
+                <?php foreach ($meals as $i => $m): ?>
+                    <button type="button"
+                            class="meal-glass-btn liquid-glass pop-in"
+                            style="--stagger: <?= $i + 1 ?>;"
+                            data-meal="<?= $m ?>">
+                        <?= ucfirst($m) ?>
+                    </button>
+                <?php endforeach; ?>
+            </div>
         </div>
     </main>
 
