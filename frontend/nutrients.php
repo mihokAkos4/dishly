@@ -6,14 +6,17 @@ $requestedDishId = $_GET['id'] ?? null;
 $dishId = is_scalar($requestedDishId) ? (int)$requestedDishId : (int)($ids[0] ?? 0);
 
 $returnUrl = '/index.php';
+$navigationContext = '';
 $returnMeal = $_GET['meal'] ?? '';
 $returnTaste = $_GET['taste'] ?? '';
 $allowedMeals = ['breakfast', 'lunch', 'dinner', 'snack'];
-$allowedTastes = ['sweet', 'salty', 'sour', 'spicy', 'fit', 'lucky'];
+$allowedTastes = ['sweet', 'salty', 'sour', 'spicy', 'fit'];
 if (is_string($returnMeal) && in_array($returnMeal, $allowedMeals, true)) {
     $returnUrl .= '?meal=' . urlencode($returnMeal);
+    $navigationContext = '&meal=' . urlencode($returnMeal);
     if (is_string($returnTaste) && in_array($returnTaste, $allowedTastes, true)) {
         $returnUrl .= '&taste=' . urlencode($returnTaste);
+        $navigationContext .= '&taste=' . urlencode($returnTaste);
     }
 }
 
@@ -64,10 +67,10 @@ if ($dishId > 0) {
 
         <div class="hover-arrow-zone">
             <?php if ($prevId): ?>
-                <a href="/nutrients.php?id=<?= $prevId ?>" class="circle-hover-arrow" title="Previous">‹</a>
+                <a href="/nutrients.php?id=<?= $prevId ?><?= $navigationContext ?>" class="circle-hover-arrow" title="Previous">‹</a>
             <?php endif; ?>
             <?php if ($nextId): ?>
-                <a href="/nutrients.php?id=<?= $nextId ?>" class="circle-hover-arrow" title="Next">›</a>
+                <a href="/nutrients.php?id=<?= $nextId ?><?= $navigationContext ?>" class="circle-hover-arrow" title="Next">›</a>
             <?php endif; ?>
         </div>
     </div>
