@@ -1,98 +1,95 @@
 <?php
 require_once __DIR__ . '/../backend/config/db.php';
 
-$totalRecipes = (int)$pdo->query("SELECT COUNT(*) FROM recipes")->fetchColumn();
-$avgTime = round((float)$pdo->query("SELECT AVG(prep_time) FROM recipes")->fetchColumn(), 1);
-$toBuyCount = (int)$pdo->query("SELECT COUNT(*) FROM shopping_list WHERE is_bought = 0")->fetchColumn();
+$totalDishes = (int)$pdo->query("SELECT COUNT(*) FROM dishes")->fetchColumn();
+$avgProtein = round((float)$pdo->query("SELECT AVG(protein_pct) FROM dishes")->fetchColumn(), 1);
+$totalSteps = (int)$pdo->query("SELECT COUNT(*) FROM recipe_items")->fetchColumn();
 
-$byCategory = $pdo->query("
-    SELECT category, COUNT(*) AS cnt, ROUND(AVG(prep_time), 0) AS avg_t
-    FROM recipes
-    GROUP BY category
+$mealCounts = $pdo->query("
+    SELECT meal_type, COUNT(*) AS cnt, ROUND(AVG(carb_pct), 0) AS avg_c, ROUND(AVG(protein_pct), 0) AS avg_p
+    FROM dishes
+    GROUP BY meal_type
     ORDER BY cnt DESC
 ")->fetchAll();
 
-$maxTime = isset($_GET['max_time']) ? max(1, (int)$_GET['max_time']) : 40;
-$stmt = $pdo->prepare("SELECT * FROM recipes WHERE prep_time <= ? ORDER BY RAND() LIMIT 1");
-$stmt->execute([$maxTime]);
-$pick = $stmt->fetch();
+$minProtein = isset($_GET['min_protein']) ? max(0, min(100, (int)$_GET['min_protein'])) : 25;
+$stmt = $pdo->prepare("SELECT * FROM dishes WHERE protein_pct >= ? ORDER BY protein_pct DESC");
+$stmt->execute([$minProtein]);
+$highProteinDishes = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dishly — Statisztika</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Dishly — Overview</title>
+    <link rel="stylesheet" href="css/base.css?v=3">
+    <link rel="stylesheet" href="css/glass.css?v=3">
+    <link rel="stylesheet" href="css/animations.css?v=3">
+    <link rel="stylesheet" href="css/components.css?v=3">
 </head>
 <body>
-<header class="topbar">
-    <div class="topbar-inner">
-        <a href="index.php" class="brand">dishly</a>
-        <nav class="nav">
-            <a href="index.php">Receptek</a>
-            <a href="ingredients.php">Hozzávalók &amp; Lista</a>
-            <a href="stats.php" class="active">Statisztika</a>
+<div class="page-shell">
+    <header class="glass-nav liquid-glass pop-in" style="--stagger: 0;">
+        <a href="index.php" class="brand-mark">dishly.</a>
+        <nav class="nav-pills">
+            <a href="index.php">Explore</a>
+            <a href="nutrients.php">Nutrients &amp; Recipe</a>
+            <a href="stats.php" class="active">Overview</a>
         </nav>
-    </div>
-</header>
+    </header>
 
-<main class="wrap">
-    <div class="stats-3">
-        <div class="panel">
-            <div class="kpi-val"><?= $totalRecipes ?></div>
-            <div class="sub">Recept</div>
+    <section class="meal-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="nutrient-panel liquid-glass pop-in" style="--stagger: 1; margin-bottom:0;">
+            <p class="eyebrow">Total Dishes</p>
+            <div class="hero-title"><?= $totalDishes ?></div>
         </div>
-        <div class="panel">
-            <div class="kpi-val"><?= $avgTime ?> p</div>
-            <div class="sub">Átlagos idő</div>
+        <div class="nutrient-panel liquid-glass pop-in" style="--stagger: 2; margin-bottom:0;">
+            <p class="eyebrow">Avg Protein</p>
+            <div class="hero-title"><?= $avgProtein ?>%</div>
         </div>
-        <div class="panel">
-            <div class="kpi-val"><?= $toBuyCount ?></div>
-            <div class="sub">Hátralévő tétel</div>
+        <div class="nutrient-panel liquid-glass pop-in" style="--stagger: 3; margin-bottom:0;">
+            <p class="eyebrow">Recipe Lines</p>
+            <div class="hero-title"><?= $totalSteps ?></div>
         </div>
-    </div>
+    </section>
 
-    <div class="layout-2">
-        <section class="panel">
-            <h2>Kategóriák</h2>
-            <table>
-                <thead>
-                    <tr><th>Kategória</th><th>Db</th><th>Átlag</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($byCategory as $row): ?>
-                        <tr>
-                            <td><span class="tag"><?= htmlspecialchars($row['category']) ?></span></td>
-                            <td><?= (int)$row['cnt'] ?></td>
-                            <td><?= (int)$row['avg_t'] ?> p</td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </section>
-
-        <section class="panel">
-            <h2>Mit főzzek ma?</h2>
-            <form method="GET" action="stats.php" class="row-between" style="margin-bottom: 1rem;">
-                <input type="number" name="max_time" min="1" max="600" value="<?= $maxTime ?>" style="width: 110px;">
-                <button type="submit" class="btn btn-dark btn-sm">Ajánlás</button>
-            </form>
-
-            <?php if ($pick): ?>
-                <div class="item-row" style="border-bottom: none; padding-top: 0;">
-                    <div class="row-between">
-                        <h3><?= htmlspecialchars($pick['title']) ?></h3>
-                        <span class="tag"><?= htmlspecialchars($pick['category']) ?></span>
-                    </div>
-                    <p class="sub"><?= (int)$pick['prep_time'] ?> perc · <?= (int)$pick['servings'] ?> adag</p>
-                    <p><?= nl2br(htmlspecialchars($pick['instructions'])) ?></p>
+    <section class="nutrient-panel liquid-glass pop-in" style="--stagger: 4; margin-top:1.5rem;">
+        <h2 style="font-size:1rem; margin-bottom:1rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-muted);">Distribution by Meal</h2>
+        <?php foreach ($mealCounts as $row): ?>
+            <div class="bar-row">
+                <div class="bar-head">
+                    <span><?= ucfirst(htmlspecialchars($row['meal_type'])) ?> (<?= (int)$row['cnt'] ?> dishes)</span>
+                    <span class="muted">Avg Carb <?= (int)$row['avg_c'] ?>% · Protein <?= (int)$row['avg_p'] ?>%</span>
                 </div>
-            <?php else: ?>
-                <p class="sub">Nincs recept <?= $maxTime ?> percen belül.</p>
-            <?php endif; ?>
-        </section>
-    </div>
-</main>
+                <div class="bar-track">
+                    <?php $share = $totalDishes > 0 ? round(($row['cnt'] / $totalDishes) * 100) : 0; ?>
+                    <div class="bar-fill" style="--target-w: <?= $share ?>%;"></div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </section>
+
+    <section class="nutrient-panel liquid-glass pop-in" style="--stagger: 5;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+            <h2 style="font-size:1rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-muted);">Protein Filter (min %)</h2>
+            <form method="GET" action="stats.php" style="display:flex; gap:0.5rem;">
+                <input type="number" name="min_protein" value="<?= $minProtein ?>" min="0" max="100" class="glass-input" style="width:95px;">
+                <button type="submit" class="btn-white">Filter</button>
+            </form>
+        </div>
+
+        <ul class="dot-recipe">
+            <?php foreach ($highProteinDishes as $hp): ?>
+                <li>
+                    <a href="nutrients.php?id=<?= (int)$hp['id'] ?>" style="color:#fff; text-decoration:none; font-weight:500;">
+                        <?= htmlspecialchars($hp['name']) ?>
+                    </a>
+                    <span class="muted"> — <?= ucfirst($hp['meal_type']) ?> · <?= (int)$hp['protein_pct'] ?>% protein</span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </section>
+</div>
 </body>
 </html>

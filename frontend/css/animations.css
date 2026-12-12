@@ -1,0 +1,105 @@
+@keyframes glassPopIn {
+    0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.92);
+        filter: blur(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes modalReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.94);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.pop-in {
+    opacity: 0;
+    animation: glassPopIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--stagger, 0) * 85ms);
+}
+
+/* Négyzet kártya Liquid Glass hover nagyítás + leírás felfedés */
+.dish-square {
+    transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease,
+        box-shadow 0.42s ease,
+        background 0.3s ease;
+}
+
+.dish-square:hover {
+    transform: translateY(-6px) scale(1.045);
+    border-color: rgba(255, 255, 255, 0.45);
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.05) 100%
+    );
+    box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.72),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+.dish-square .dish-desc {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(8px);
+    overflow: hidden;
+    transition:
+        opacity 0.35s ease,
+        max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.35s ease;
+}
+
+.dish-square:hover .dish-desc {
+    opacity: 1;
+    max-height: 90px;
+    transform: translateY(0);
+}
+
+/* Nyilacska: kártya hoverre megjelenik, saját hoverre külön animál */
+.arrow-link {
+    opacity: 0;
+    transform: translate(-6px, 6px) scale(0.85);
+    transition:
+        opacity 0.3s ease,
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.dish-square:hover .arrow-link {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+}
+
+.arrow-link:hover {
+    background: #ffffff !important;
+    color: #070709 !important;
+    transform: scale(1.16) rotate(-12deg) !important;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.5);
+}
+
+/* Status bar animáció */
+.bar-fill {
+    width: 0;
+    animation: barGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--stagger, 0) * 110ms);
+}
+
+@keyframes barGrow {
+    to {
+        width: var(--target-w, 50%);
+    }
+}
