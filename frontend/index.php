@@ -45,7 +45,7 @@ if ($selectedMeal !== '') {
     <link rel="stylesheet" href="/frontend/css/base.css?v=4">
     <link rel="stylesheet" href="/frontend/css/glass.css?v=4">
     <link rel="stylesheet" href="/frontend/css/animations.css?v=4">
-    <link rel="stylesheet" href="/frontend/css/components.css?v=9">
+    <link rel="stylesheet" href="/frontend/css/components.css?v=10">
 </head>
 <body class="pure-black-canvas">
 <?php if ($selectedMeal !== ''): ?>
